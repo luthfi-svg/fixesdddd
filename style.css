@@ -2367,3 +2367,135 @@ button:focus-visible, .btn:focus-visible, a:focus-visible { outline-color: #a6ff
     backdrop-filter: none;
   }
 }
+
+/* =====================================================================
+   BENING • RINGAN • SMOOTH  (override final)
+   - Bening : tint tipis, 1 kilau diagonal, tepi + specular tegas
+   - Ringan : blur HANYA di 6 panel besar (desktop), sisanya tanpa blur
+   - Smooth : transisi pakai transform/opacity + easing yang sama
+   ===================================================================== */
+:root {
+  --glass-tint: rgb(255 255 255 / 0.05);
+  --glass-blur: 10px;
+  --glass-saturate: 185%;
+  --glass-edge: rgb(255 255 255 / 0.40);
+  --glass-specular: rgb(255 255 255 / 0.70);
+  --glass-drop: 0 8px 20px rgb(0 0 0 / 0.14);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-tint: rgb(255 255 255 / 0.045);
+    --glass-edge: rgb(255 255 255 / 0.30);
+    --glass-specular: rgb(255 255 255 / 0.55);
+  }
+}
+
+/* ---- BENING: permukaan panel ---- */
+.sidebar, .browser-bar, .preview-card, .downloader, .history, .footer,
+.result-card, .stalker-card {
+  background-color: var(--glass-tint) !important;
+  background-image:
+    linear-gradient(135deg,
+      rgb(255 255 255 / .15) 0%,
+      rgb(255 255 255 / 0) 36%,
+      rgb(255 255 255 / 0) 68%,
+      rgb(170 210 255 / .09) 100%) !important;
+  border: 0 !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 -10px 18px -12px rgb(190 220 255 / .28),
+    var(--glass-drop) !important;
+}
+
+/* panel melayang (toast/notice/overlay) butuh isi lebih pekat karena tanpa blur */
+.site-notice, .broadcast-notice, .toast, .closed-box {
+  background-color: rgb(16 18 44 / .78) !important;
+  background-image: linear-gradient(135deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 55%) !important;
+  border: 0 !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    inset 0 0 0 1px var(--glass-edge),
+    0 10px 28px rgb(0 0 0 / .28) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---- RINGAN: matikan semua blur kecil / bersarang ---- */
+.tabs, .sidebar-brand, .sidebar-user, .sidebar-tool, .badge, .chip, .status-pill,
+.download-option, .meta, .stat, .open-link, .stalker-open, .history-clear,
+.input-shell, .input-shell > .paste-btn, .paste-btn, .icon-btn, .tab,
+.preview-placeholder .big-icon, .closed-refresh, .broadcast-close,
+.platform-transition__label, .platform-transition__blocks span {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body::after { filter: none !important; }
+.input-shell::after { display: none !important; }       /* mix-blend-mode mahal */
+.input-shell { background: rgb(255 255 255 / .05) !important; }
+
+/* blur cuma 6 panel besar, cuma desktop */
+@media (min-width: 901px) and (pointer: fine) {
+  .sidebar, .browser-bar, .preview-card, .downloader, .history, .footer {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+    transform: translateZ(0);               /* layer sendiri → scroll lebih mulus */
+  }
+  .result-card, .stalker-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* HP / layar sentuh: nol blur, isi sedikit lebih pekat biar tetap terbaca */
+@media (max-width: 900px), (pointer: coarse) {
+  :root { --glass-tint: rgb(255 255 255 / 0.10); --glass-drop: 0 4px 10px rgb(0 0 0 / .14); }
+  .sidebar, .browser-bar, .preview-card, .downloader, .history, .footer,
+  .result-card, .stalker-card, .closed-overlay {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .closed-overlay { background: rgb(8 6 20 / .82) !important; }
+}
+
+/* ---- SMOOTH: satu easing, hanya properti murah ---- */
+.tab, .sidebar-nav-item, .icon-btn, .paste-btn, .download-btn, .download-option,
+.history-item, .open-link, .stalker-open, .history-clear, .chip, .badge,
+.closed-refresh, .broadcast-close {
+  transition:
+    transform .32s var(--ease),
+    background-color .28s var(--ease),
+    box-shadow .28s var(--ease),
+    color .2s ease,
+    opacity .2s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.input-shell {
+  transition: border-color .25s var(--ease), box-shadow .3s var(--ease) !important;
+}
+@media (hover: hover) {
+  .download-btn:hover, .download-option:hover, .open-link:hover,
+  .stalker-open:hover, .icon-btn:hover { transform: translateY(-1px) scale(1.015); }
+}
+.download-btn:active, .paste-btn:active, .tab:active, .icon-btn:active,
+.download-option:active, .open-link:active { transform: scale(.97); }
+
+html { scroll-behavior: smooth; }
+body { overscroll-behavior-y: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar, .browser-bar, .preview-card, .downloader, .history, .footer,
+  .result-card, .stalker-card {
+    background-color: rgb(240 240 244 / .94) !important;
+    background-image: none !important;
+    color: #14213d;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
