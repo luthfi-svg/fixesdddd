@@ -2527,3 +2527,27 @@ body::before {
 body::after,
 .app-shell::before { display: none !important; }
 .video-background  { display: none !important; }
+
+/* =====================================================================
+   MOBILE: gambar latar tidak terpotong
+   `cover` memotong sisi gambar kalau rasio layar beda. Di HP gambar
+   ditampilkan utuh (`contain`); sisa ruang diisi --bg-fallback.
+   ===================================================================== */
+@media (max-width: 900px) {
+  body::before {
+    background-size: contain !important;      /* gambar utuh, tidak dipotong */
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+    background-color: var(--bg-fallback);
+    inset: 0 0 auto 0;
+    height: 100vh;
+    height: 100lvh;                           /* tidak loncat saat address bar naik/turun */
+  }
+}
+
+/* Alternatif (hapus blok di atas, pakai salah satu ini):
+   1) Penuh layar tanpa sisa ruang, tapi gambar sedikit melar:
+        body::before { background-size: 100% 100% !important; }
+   2) Tetap cover, tapi atur bagian gambar yang dipertahankan:
+        body::before { background-size: cover !important; background-position: 30% center !important; }
+*/
