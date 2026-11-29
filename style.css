@@ -2499,3 +2499,31 @@ body { overscroll-behavior-y: none; }
     backdrop-filter: none !important;
   }
 }
+
+/* =====================================================================
+   BACKGROUND DARI FILE GAMBAR (tanpa gradien / gelombang CSS)
+   Ganti nama file di variabel --bg-image kalau gambarnya beda.
+   Path relatif terhadap lokasi style.css.
+   ===================================================================== */
+:root {
+  --bg-image: url("background.png");
+  --bg-fallback: #0a1128;          /* warna sementara sebelum gambar termuat */
+}
+
+html { background: var(--bg-fallback) !important; }
+body { background: none !important; }
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: var(--bg-image) center / cover no-repeat !important;
+  transform: translateZ(0);        /* layer sendiri → scroll tetap mulus */
+  animation: none !important;
+}
+
+/* semua dekorasi latar buatan CSS dimatikan */
+body::after,
+.app-shell::before { display: none !important; }
+.video-background  { display: none !important; }
