@@ -2535,13 +2535,26 @@ body::after,
    ===================================================================== */
 @media (max-width: 900px) {
   body::before {
-    background-size: contain !important;      /* gambar utuh, tidak dipotong */
-    background-position: center top !important;
+    /* cover = gambar memenuhi seluruh layar, tidak ada pemotongan keras / area kosong */
+    background-size: cover !important;
+    background-position: center center !important;
     background-repeat: no-repeat !important;
     background-color: var(--bg-fallback);
-    inset: 0 0 auto 0;
-    height: 100vh;
-    height: 100lvh;                           /* tidak loncat saat address bar naik/turun */
+    position: fixed;
+    inset: 0;
+    height: auto;
+    min-height: 100lvh;                       /* tidak loncat saat address bar naik/turun */
+  }
+
+  /* lapisan gelap halus supaya teks tetap terbaca di atas gambar */
+  body::after {
+    display: block !important;
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(10,17,40,.15) 0%, rgba(10,17,40,.55) 45%, rgba(10,17,40,.8) 100%);
   }
 }
 
